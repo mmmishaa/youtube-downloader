@@ -1,6 +1,6 @@
 import yt_dlp
 from pathlib import Path
-from src.utils import format_size, get_size_str, ask_restart
+from src.utils import get_size_str, ask_restart
 from src.libs import check_libs, check_dependencies
 import logging
 import sys
@@ -34,7 +34,7 @@ ydl_opts = {
 }
 
 def run_task():
-    URL = input("\nEnter video URL: ")
+    URL = input("\nEnter video URL: ").strip()
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         try:
@@ -90,16 +90,17 @@ def run_task():
                 )
 
     print()
-    video_id = input("Enter Video ID (e.g., 313): ")
-    audio_id = input("Enter Audio ID (e.g., 140-1): ")
+    video_id = input("Enter Video ID (e.g., 313): ").strip()
+    audio_id = input("Enter Audio ID (e.g., 140-1): ").strip()
     print()
 
-    ydl.params['format'] = f'{video_id}+{audio_id}'
+    download_opts = {**ydl_opts, 'format': f'{video_id}+{audio_id}'}
 
     logger.info("Start downloading")
 
     try:
-        result = ydl.download([URL])
+        with yt_dlp.YoutubeDL(download_opts) as download_ydl:
+            result = download_ydl.download([URL])
     except yt_dlp.utils.DownloadError as err:
         logger.error("Download failed: %s", err)
         if "sign in" in str(err).lower() and "cookiefile" not in ydl_opts:
