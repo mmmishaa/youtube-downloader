@@ -1,0 +1,12 @@
+[project]
+name = "youtube-downloader"
+version = "0.1.0"
+description = "CLI tool for downloading YouTube video and audio streams in chosen quality using yt-dlp and ffmpeg"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "yt-dlp[default]>=2026.08.19",
+]
+
+[tool.uv]
+package = false

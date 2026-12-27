@@ -1,23 +1,65 @@
 # YouTube Downloader
 
-## Описание
-Программа скачивает аудио и видео дорожки с YouTube в любом выбранном качестве, используя модуль `yt_dlp`. Скрипт позволяет вручную выбирать ID форматов и объединяет их в один `.mkv` файл с помощью `ffmpeg`.
+**English** | [Русский](README.ru.md)
 
-## Требования
-1. **Python 3**: Должен быть установлен и добавлен в PATH.
+## Description
+Downloads audio and video streams from YouTube in any chosen quality using `yt_dlp`. The script lets you manually pick format IDs and merges them into a single `.mkv` file with `ffmpeg`.
 
-## Использование
+## Requirements
+- **Recommended**: [uv](https://docs.astral.sh/uv/) — automatically installs the required Python version and dependencies.
+- **Alternative**: **Python 3.10+** with `pip`.
 
-### 1. Создайте виртуальное окружение (если хотите). Установите необходимые библиотеки. Для этого выполните в терминале:
+## Usage
+
+### Download the repository
+Clone only the latest version (without full git history) and enter the folder:
+```bash
+git clone --depth 1 -b main https://github.com/mmmishaa/youtube-downloader.git
+cd youtube-downloader
+```
+> Don't have Git? Click **Code -> Download ZIP** on GitHub and extract the archive, then open a terminal in that folder.
+
+### Option 1 — via `uv` (recommended, Windows / macOS / Linux)
+1. Install `uv` (if not already installed)
+
+   Windows (PowerShell):
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+   Linux / macOS:
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   Restart your terminal after installation.
+
+2. Run the script with a single command:
+```bash
+uv run yt_downloader.py
+```
+
+### Option 2 — via `pip`
+1. Create and activate a virtual environment:
+```bash
+python -m venv .venv
+```
+   - **Windows (PowerShell)**: `.venv\Scripts\Activate.ps1`
+   - **macOS / Linux**: `source .venv/bin/activate`
+
+2. Install dependencies:
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 2. Запустите файл `yt_downloader.py`. 
-   Скрипт автоматически обновит необходимые библиотеки (`yt-dlp`), при необходимости скачает `ffmpeg` и `deno` и запустит основной скрипт.
+3. Run the script:
+```bash
+python yt_downloader.py
+```
 
-### 2. Следуйте инструкциям программы:
-   **Enter video URL**: Вставьте ссылку на видео.  
-   **Enter Video ID / Audio ID**: Введите выбранные номера из списков.  
-
-### 3. Готовый файл появится в папке `Downloads/` в корне проекта.
+### Next steps
+1. On startup, the script automatically updates `yt-dlp` and downloads `ffmpeg` and `deno` if needed.
+2. Follow the prompts:
+   **Enter video URL**: Paste the video URL.  
+   **Enter Video ID / Audio ID**: Enter the selected format IDs from the lists.  
+3. The final file will be saved to the `Downloads/` folder in the project root.

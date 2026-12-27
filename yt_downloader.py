@@ -101,7 +101,7 @@ def main():
             break
 
 if __name__ == '__main__':
-    check_libs()
+    check_libs(BASE_PATH)
     deno_bin_path, ffmpeg_bin_path = check_dependencies(BASE_PATH)
     ydl_opts['js_runtimes'] = {'deno': {'path': str(deno_bin_path)}}
     ydl_opts['ffmpeg_location'] = str(ffmpeg_bin_path)

@@ -1,4 +1,5 @@
 import urllib.request
+import importlib.util
 from importlib.metadata import PackageNotFoundError, version
 import subprocess
 import sys
@@ -153,7 +154,36 @@ def check_dependencies(base_path: Path) -> tuple[Path, Path]:
 
     return deno_bin_path, ffmpeg_bin_path      
 
-def check_libs():
+def _is_uv_env() -> bool:
+    if os.environ.get("UV"):
+        return True
+
+    pyvenv_cfg = Path(sys.prefix) / "pyvenv.cfg"
+    if pyvenv_cfg.is_file():
+        try:
+            for line in pyvenv_cfg.read_text(encoding="utf-8", errors="ignore").splitlines():
+                key, sep, _ = line.partition("=")
+                if sep and key.strip() == "uv":
+                    return True
+        except OSError:
+            pass
+
+    return False
+
+
+def _find_uv() -> str | None:
+    env_uv = os.environ.get("UV")
+    if env_uv and Path(env_uv).is_file():
+        return env_uv
+    return shutil.which("uv")
+
+
+def check_libs(base_path: Path | None = None):
+    if os.environ.get("YT_DOWNLOADER_SKIP_UPDATE_CHECK") == "1":
+        return
+
+    if base_path is None:
+        base_path = Path(__file__).resolve().parent.parent
 
     logger.info("Checking libraries, dependencies, and their versions")
 
@@ -189,7 +219,28 @@ def check_libs():
 
     if need_install:
         logger.info("Installing/updating yt-dlp...")
-        subprocess.check_call(
-            [sys.executable, "-m", "pip", "install", "-U", "yt-dlp[default]"]
-        )
-        os.execv(sys.executable, [sys.executable] + sys.argv)
+        uv_bin = _find_uv()
+
+        if _is_uv_env() and uv_bin and (base_path / "pyproject.toml").is_file():
+            subprocess.check_call(
+                [uv_bin, "sync", "--upgrade-package", "yt-dlp"],
+                cwd=base_path,
+            )
+        elif importlib.util.find_spec("pip") is not None:
+            subprocess.check_call(
+                [sys.executable, "-m", "pip", "install", "-U", "yt-dlp[default]"]
+            )
+        elif uv_bin:
+            subprocess.check_call(
+                [uv_bin, "pip", "install", "--python", sys.executable, "-U", "yt-dlp[default]"]
+            )
+        else:
+            logger.warning("Neither uv nor pip found; skipping yt-dlp update")
+            return
+
+        if platform.system().lower() == "windows":
+            env = {**os.environ, "YT_DOWNLOADER_SKIP_UPDATE_CHECK": "1"}
+            sys.exit(subprocess.call([sys.executable, *sys.argv], env=env))
+        else:
+            os.environ["YT_DOWNLOADER_SKIP_UPDATE_CHECK"] = "1"
+            os.execv(sys.executable, [sys.executable, *sys.argv])
