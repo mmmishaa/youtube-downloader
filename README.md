@@ -74,5 +74,3 @@ If you see `Sign in to confirm you're not a bot`, YouTube is requiring authentic
    - **Firefox**: *cookies.txt*
 4. Close the incognito window **without clicking Sign out** (so the session stays valid longer).
 5. Place `cookies.txt` in the project root folder (next to `yt_downloader.py`). The script will detect and use it automatically on startup.
-
-> **Privacy note:** `cookies.txt` grants access to your account. It is already listed in `.gitignore` — never share it or commit it to Git.
