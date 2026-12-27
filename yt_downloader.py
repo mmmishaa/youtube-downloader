@@ -17,6 +17,7 @@ logger = logging.getLogger("Downloader")
 BASE_PATH = Path(__file__).resolve().parent
 
 DOWNLOAD_PATH = BASE_PATH / 'Downloads'
+COOKIES_PATH = BASE_PATH / 'cookies.txt'
 
 ydl_opts = {
     'outtmpl': f'{DOWNLOAD_PATH}/%(title)s [%(format_id)s].%(ext)s',
@@ -36,7 +37,17 @@ def run_task():
     URL = input("\nEnter video URL: ")
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(URL, download=False)
+        try:
+            info = ydl.extract_info(URL, download=False)
+        except yt_dlp.utils.DownloadError as err:
+            logger.error("Failed to fetch video info: %s", err)
+            if "sign in" in str(err).lower() and "cookiefile" not in ydl_opts:
+                print(
+                    "\nHint: YouTube requested sign-in. Place cookies.txt in the project root "
+                    "(next to yt_downloader.py) and try again. See README for details.\n"
+                )
+            return
+
         duration = info.get("duration")
 
         print("\n--- Available Video Formats ---")
@@ -87,7 +98,16 @@ def run_task():
 
     logger.info("Start downloading")
 
-    result = ydl.download([URL])
+    try:
+        result = ydl.download([URL])
+    except yt_dlp.utils.DownloadError as err:
+        logger.error("Download failed: %s", err)
+        if "sign in" in str(err).lower() and "cookiefile" not in ydl_opts:
+            print(
+                "\nHint: YouTube requested sign-in. Place cookies.txt in the project root "
+                "(next to yt_downloader.py) and try again. See README for details.\n"
+            )
+        return
 
     if result == 0:
         print(f"\nDone! The video is ready in the Downloads folder.")
@@ -105,4 +125,7 @@ if __name__ == '__main__':
     deno_bin_path, ffmpeg_bin_path = check_dependencies(BASE_PATH)
     ydl_opts['js_runtimes'] = {'deno': {'path': str(deno_bin_path)}}
     ydl_opts['ffmpeg_location'] = str(ffmpeg_bin_path)
+    if COOKIES_PATH.is_file():
+        ydl_opts['cookiefile'] = str(COOKIES_PATH)
+        logger.info("Using cookies from %s", COOKIES_PATH.name)
     main()

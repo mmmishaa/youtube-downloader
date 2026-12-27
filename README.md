@@ -63,3 +63,16 @@ python yt_downloader.py
    **Enter video URL**: Paste the video URL.  
    **Enter Video ID / Audio ID**: Enter the selected format IDs from the lists.  
 3. The final file will be saved to the `Downloads/` folder in the project root.
+
+## Cookies (if YouTube asks to sign in)
+If you see `Sign in to confirm you're not a bot`, YouTube is requiring authentication for your current IP (common with VPNs or data-center IPs).
+
+1. Open a private/incognito window in your browser (using a separate/secondary Google account is recommended).
+2. Sign in to `https://www.youtube.com`.
+3. Export cookies in **Netscape** format as `cookies.txt` using a browser extension:
+   - **Chrome / Edge / Brave**: *Get cookies.txt LOCALLY*
+   - **Firefox**: *cookies.txt*
+4. Close the incognito window **without clicking Sign out** (so the session stays valid longer).
+5. Place `cookies.txt` in the project root folder (next to `yt_downloader.py`). The script will detect and use it automatically on startup.
+
+> **Privacy note:** `cookies.txt` grants access to your account. It is already listed in `.gitignore` — never share it or commit it to Git.
